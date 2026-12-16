@@ -263,22 +263,36 @@ class FeatureManager
      */
     protected function databaseRows(): array
     {
-        $load = static function (): array {
-            try {
-                return FeatureFlag::query()->get()
-                    ->mapWithKeys(static fn (FeatureFlag $row): array => [$row->name => $row->toFlag()->toArray()])
-                    ->all();
-            } catch (QueryException) {
-                // The table is not migrated yet: behave as if it were empty.
-                return [];
-            }
-        };
+        $cacheEnabled = (bool) ($this->config['cache']['enabled'] ?? true);
 
-        if (! ($this->config['cache']['enabled'] ?? true)) {
-            return $load();
+        if ($cacheEnabled) {
+            $cached = $this->cache()->get($this->cacheKey());
+
+            if (is_array($cached)) {
+                return $cached;
+            }
         }
 
-        return $this->cache()->remember($this->cacheKey(), (int) ($this->config['cache']['ttl'] ?? 3600), $load);
+        try {
+            $rows = FeatureFlag::query()->get()
+                ->mapWithKeys(static fn (FeatureFlag $row): array => [$row->name => $row->toFlag()->toArray()])
+                ->all();
+        } catch (QueryException $e) {
+            // The table is missing (not migrated yet) or the database is down:
+            // behave as if it were empty for this request, log it, and cache
+            // nothing so the next request tries the database again.
+            $this->app->make('log')->warning('Feature flags could not be read from the database; using config flags only.', [
+                'exception' => $e,
+            ]);
+
+            return [];
+        }
+
+        if ($cacheEnabled) {
+            $this->cache()->put($this->cacheKey(), $rows, (int) ($this->config['cache']['ttl'] ?? 3600));
+        }
+
+        return $rows;
     }
 
     /**

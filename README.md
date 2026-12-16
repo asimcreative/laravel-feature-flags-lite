@@ -1,10 +1,10 @@
 # Laravel Feature Flags Lite
 
-[![Latest Version on Packagist](https://img.shields.io/packagist/v/asimcreative/laravel-feature-flags-lite.svg?style=flat-square)](https://packagist.org/packages/asimcreative/laravel-feature-flags-lite)
 [![PHP Version](https://img.shields.io/badge/PHP-8.2%2B-777BB4?style=flat-square&logo=php&logoColor=white)](https://www.php.net)
 [![Laravel](https://img.shields.io/badge/Laravel-12.x%20%7C%2013.x-FF2D20?style=flat-square&logo=laravel&logoColor=white)](https://laravel.com)
-[![Tests](https://img.shields.io/badge/tests-67%20passing-00a67d?style=flat-square)](tests)
 [![License: MIT](https://img.shields.io/badge/License-MIT-00dca0?style=flat-square)](LICENSE)
+
+Run the tests with `composer test`.
 
 **Lightweight feature flags for Laravel.** Turn features on and off without a deploy: globally, for listed users, for a stable percentage of users, or only in some environments. Flags live in your config file, in the database, or both, and are served from one cached query.
 
@@ -58,8 +58,11 @@ php artisan feature:on new-checkout --percentage=25
 ## Installation
 
 ```bash
-composer require asimcreative/laravel-feature-flags-lite
+composer config repositories.laravel-feature-flags-lite vcs https://github.com/asimcreative/laravel-feature-flags-lite
+composer require asimcreative/laravel-feature-flags-lite:^1.0
 ```
+
+Not on Packagist yet, so Composer installs it straight from GitHub.
 
 To store flags in the database (the default driver), publish and run the migration:
 
@@ -292,7 +295,7 @@ All database flags are read with **one query** and stored under **one cache key*
 
 If you edit the table by hand, call `Feature::flushCache()` (or run `php artisan cache:clear`).
 
-If the table does not exist yet (before `migrate`), database flags are treated as empty instead of throwing.
+If the table does not exist yet (before `migrate`) or the database cannot be reached, database flags are treated as empty for that request instead of throwing. A warning is written to the log, and nothing is cached, so the next request reads the database again instead of serving an empty result for the whole TTL.
 
 ## Configuration
 
@@ -341,7 +344,7 @@ composer install
 composer test
 ```
 
-67 tests cover the rules, bucket stability and distribution, user matching, writes, config overrides, both drivers, caching, the Blade directive, middleware and the artisan commands.
+The tests cover the rules, bucket stability and distribution, user matching, writes, config overrides, both drivers, caching, the Blade directive, middleware and the artisan commands.
 
 ## Related
 

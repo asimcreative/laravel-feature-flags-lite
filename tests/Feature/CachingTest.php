@@ -8,6 +8,8 @@ use AsimCreative\FeatureFlags\FeatureFlag;
 use AsimCreative\FeatureFlags\Tests\TestCase;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Schema;
 
 class CachingTest extends TestCase
 {
@@ -93,5 +95,26 @@ class CachingTest extends TestCase
             ['a' => ['enabled' => true, 'users' => [], 'percentage' => 40, 'environments' => [], 'description' => null]],
             Cache::get('feature-flags'),
         );
+    }
+
+    public function test_a_database_error_is_logged_and_not_cached(): void
+    {
+        $this->configure(['flags' => ['a' => true]]);
+        Schema::drop('feature_flags');
+        Log::spy();
+
+        // Config flags still work while the table is unreachable.
+        $this->assertTrue($this->configure([])->active('a'));
+        $this->assertFalse(Cache::has('feature-flags'));
+        Log::shouldHaveReceived('warning')->once();
+
+        // Once the database is back, the next request sees the rows at once,
+        // instead of an empty result cached for the whole TTL.
+        $migration = require __DIR__.'/../../database/migrations/create_feature_flags_table.php';
+        $migration->up();
+        FeatureFlag::create(['name' => 'b', 'enabled' => true]);
+
+        $this->assertTrue($this->configure([])->active('b'));
+        $this->assertTrue(Cache::has('feature-flags'));
     }
 }
