@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace AsimCreative\FeatureFlags;
 
+use AsimCreative\FeatureFlags\Http\Middleware\EnsureFeatureIsActive;
 use Illuminate\Contracts\Foundation\Application;
+use Illuminate\Routing\Router;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\ServiceProvider;
 
@@ -25,6 +27,8 @@ class FeatureFlagsServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->registerBladeDirectives();
+
+        $this->app->make(Router::class)->aliasMiddleware('feature', EnsureFeatureIsActive::class);
 
         if ($this->app->runningInConsole()) {
             $this->publishes([
