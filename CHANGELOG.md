@@ -4,6 +4,17 @@ All notable changes to `asimcreative/laravel-feature-flags-lite` are documented 
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## 1.0.1 - 2026-12-16
+
+### Fixed
+
+- A database error while loading flags (missing table, lost connection) no longer caches an empty result for the whole cache TTL. Nothing is cached, so the next request reads the database again.
+
+### Changed
+
+- That database error is now logged as a warning instead of being swallowed silently.
+- README: install from GitHub through a Composer VCS repository (the package is not on Packagist yet); removed the Packagist and static test-count badges.
+
 ## 1.0.0 - 2026-12-16
 
 ### Added
