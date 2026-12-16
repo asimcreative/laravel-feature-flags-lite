@@ -6,6 +6,7 @@ namespace AsimCreative\FeatureFlags\Tests\Feature;
 
 use AsimCreative\FeatureFlags\Tests\TestCase;
 use Feature;
+use Illuminate\Support\Facades\Artisan;
 
 class CommandsTest extends TestCase
 {
@@ -111,10 +112,15 @@ class CommandsTest extends TestCase
     {
         $this->configure(['flags' => ['dark-mode' => true]]);
 
-        $this->artisan('feature:list', ['--json' => true])
-            ->expectsOutputToContain('"dark-mode": {')
-            ->expectsOutputToContain('"status": "on"')
-            ->assertSuccessful();
+        // Read the whole output at once: on Laravel 12 one written line can
+        // only satisfy one expectsOutputToContain() call.
+        $this->assertSame(0, Artisan::call('feature:list', ['--json' => true]));
+
+        $output = Artisan::output();
+        $flags = json_decode($output, true);
+
+        $this->assertStringContainsString('"dark-mode": {', $output);
+        $this->assertSame('on', $flags['dark-mode']['status']);
     }
 
     public function test_feature_list_when_empty(): void
