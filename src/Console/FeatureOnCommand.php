@@ -15,7 +15,7 @@ class FeatureOnCommand extends Command
         {name : The feature flag name}
         {--percentage= : Roll out to this share (0-100) of signed-in users}
         {--user=* : Give the feature to these user ids or emails}
-        {--env=* : Only allow the feature in these environments}
+        {--environment=* : Only allow the feature in these environments}
         {--everyone : Clear user, percentage and environment rules}
         {--description= : A note shown by feature:list}';
 
@@ -44,8 +44,8 @@ class FeatureOnCommand extends Command
                 $flag = $features->enableFor($name, $this->option('user'));
             }
 
-            if ($this->option('env') !== []) {
-                $flag = $features->environments($name, $this->option('env'));
+            if ($this->option('environment') !== []) {
+                $flag = $features->environments($name, $this->option('environment'));
             }
 
             if ($this->option('description') !== null) {
