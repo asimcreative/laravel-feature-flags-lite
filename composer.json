@@ -1,0 +1,71 @@
+{
+    "name": "asimcreative/laravel-feature-flags-lite",
+    "description": "Lightweight feature flags for Laravel: global on/off, per-user targeting, stable percentage rollouts and environment-only flags, stored in config or the database, with a Feature facade, @feature Blade directive, route middleware, artisan commands and caching.",
+    "type": "library",
+    "license": "MIT",
+    "keywords": [
+        "laravel",
+        "feature-flags",
+        "feature-toggles",
+        "rollout",
+        "ab-testing",
+        "blade",
+        "middleware",
+        "canary"
+    ],
+    "homepage": "https://github.com/asimcreative/laravel-feature-flags-lite",
+    "authors": [
+        {
+            "name": "Muhammad Asim Saleem",
+            "homepage": "https://www.asimsaleem.dev",
+            "role": "Developer"
+        }
+    ],
+    "support": {
+        "issues": "https://github.com/asimcreative/laravel-feature-flags-lite/issues",
+        "source": "https://github.com/asimcreative/laravel-feature-flags-lite"
+    },
+    "require": {
+        "php": "^8.2",
+        "illuminate/auth": "^12.0 || ^13.0",
+        "illuminate/cache": "^12.0 || ^13.0",
+        "illuminate/console": "^12.0 || ^13.0",
+        "illuminate/contracts": "^12.0 || ^13.0",
+        "illuminate/database": "^12.0 || ^13.0",
+        "illuminate/http": "^12.0 || ^13.0",
+        "illuminate/support": "^12.0 || ^13.0",
+        "illuminate/view": "^12.0 || ^13.0"
+    },
+    "require-dev": {
+        "orchestra/testbench": "^10.0 || ^11.0",
+        "phpunit/phpunit": "^11.0 || ^12.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "AsimCreative\\FeatureFlags\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "AsimCreative\\FeatureFlags\\Tests\\": "tests/"
+        }
+    },
+    "scripts": {
+        "test": "phpunit"
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "AsimCreative\\FeatureFlags\\FeatureFlagsServiceProvider"
+            ],
+            "aliases": {
+                "Feature": "AsimCreative\\FeatureFlags\\Facades\\Feature"
+            }
+        }
+    },
+    "config": {
+        "sort-packages": true
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true
+}
