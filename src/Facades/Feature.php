@@ -20,6 +20,7 @@ use Illuminate\Support\Facades\Facade;
  * @method static \AsimCreative\FeatureFlags\Flag enableFor(string $name, mixed ...$users)
  * @method static \AsimCreative\FeatureFlags\Flag disableFor(string $name, mixed ...$users)
  * @method static \AsimCreative\FeatureFlags\Flag environments(string $name, array|string $environments)
+ * @method static \AsimCreative\FeatureFlags\Flag describe(string $name, ?string $description)
  * @method static void forget(string $name)
  * @method static \AsimCreative\FeatureFlags\Flag|null find(string $name)
  * @method static bool exists(string $name)

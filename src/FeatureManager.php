@@ -164,6 +164,14 @@ class FeatureManager
     }
 
     /**
+     * Set the note shown by feature:list.
+     */
+    public function describe(string $name, ?string $description): Flag
+    {
+        return $this->write($name, ['description' => $description]);
+    }
+
+    /**
      * Delete the database row, so the config value (or the default) applies again.
      */
     public function forget(string $name): void

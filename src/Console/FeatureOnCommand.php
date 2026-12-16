@@ -49,7 +49,7 @@ class FeatureOnCommand extends Command
             }
 
             if ($this->option('description') !== null) {
-                $flag = $this->describe($features, $flag, (string) $this->option('description'));
+                $flag = $features->describe($name, (string) $this->option('description'));
             }
         } catch (InvalidArgumentException $e) {
             $this->components->error($e->getMessage());
@@ -60,17 +60,6 @@ class FeatureOnCommand extends Command
         $this->components->info("Feature [{$name}] is on".$this->summary($flag).'.');
 
         return self::SUCCESS;
-    }
-
-    private function describe(FeatureManager $features, Flag $flag, string $description): Flag
-    {
-        \AsimCreative\FeatureFlags\FeatureFlag::query()
-            ->where('name', $flag->name)
-            ->update(['description' => $description]);
-
-        $features->flushCache();
-
-        return $features->find($flag->name) ?? $flag;
     }
 
     private function summary(Flag $flag): string
