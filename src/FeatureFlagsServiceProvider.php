@@ -31,6 +31,12 @@ class FeatureFlagsServiceProvider extends ServiceProvider
         $this->app->make(Router::class)->aliasMiddleware('feature', EnsureFeatureIsActive::class);
 
         if ($this->app->runningInConsole()) {
+            $this->commands([
+                Console\FeatureOnCommand::class,
+                Console\FeatureOffCommand::class,
+                Console\FeatureListCommand::class,
+            ]);
+
             $this->publishes([
                 __DIR__.'/../config/feature-flags.php' => $this->app->configPath('feature-flags.php'),
             ], 'feature-flags-config');
