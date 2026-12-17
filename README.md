@@ -1,13 +1,12 @@
-# Laravel Feature Flags Lite
+# Laravel Feature Flags Lite: lightweight feature flags and percentage rollouts for Laravel
 
-[![CI](https://github.com/asimcreative/laravel-feature-flags-lite/actions/workflows/ci.yml/badge.svg)](https://github.com/asimcreative/laravel-feature-flags-lite/actions/workflows/ci.yml)
-[![Latest Version](https://img.shields.io/packagist/v/asimcreative/laravel-feature-flags-lite.svg)](https://packagist.org/packages/asimcreative/laravel-feature-flags-lite)
-[![Total Downloads](https://img.shields.io/packagist/dt/asimcreative/laravel-feature-flags-lite.svg)](https://packagist.org/packages/asimcreative/laravel-feature-flags-lite)
-[![PHP Version](https://img.shields.io/badge/PHP-8.2%2B-777BB4?style=flat-square&logo=php&logoColor=white)](https://www.php.net)
-[![Laravel](https://img.shields.io/badge/Laravel-12.x%20%7C%2013.x-FF2D20?style=flat-square&logo=laravel&logoColor=white)](https://laravel.com)
-[![License: MIT](https://img.shields.io/badge/License-MIT-00dca0?style=flat-square)](LICENSE)
+Laravel Feature Flags Lite is a free, open-source feature flag package for Laravel 12 and 13 that turns features on and off without a deploy: globally, for listed users, for a stable percentage of users, or only in some environments. Flags live in your config file, in the database, or both, and are served from one cached query. It is built by [Muhammad Asim Saleem](https://www.asimsaleem.dev).
 
-**Lightweight feature flags for Laravel.** Turn features on and off without a deploy: globally, for listed users, for a stable percentage of users, or only in some environments. Flags live in your config file, in the database, or both, and are served from one cached query.
+[![CI](https://github.com/asimcreative/laravel-feature-flags-lite/actions/workflows/ci.yml/badge.svg)](https://github.com/asimcreative/laravel-feature-flags-lite/actions/workflows/ci.yml) [![Latest Version](https://img.shields.io/packagist/v/asimcreative/laravel-feature-flags-lite.svg)](https://packagist.org/packages/asimcreative/laravel-feature-flags-lite) [![Total Downloads](https://img.shields.io/packagist/dt/asimcreative/laravel-feature-flags-lite.svg)](https://packagist.org/packages/asimcreative/laravel-feature-flags-lite) [![PHP Version](https://img.shields.io/badge/PHP-8.2%2B-777BB4?style=flat-square&logo=php&logoColor=white)](https://www.php.net) [![Laravel](https://img.shields.io/badge/Laravel-12.x%20%7C%2013.x-FF2D20?style=flat-square&logo=laravel&logoColor=white)](https://laravel.com) [![License: MIT](https://img.shields.io/badge/License-MIT-00dca0?style=flat-square)](LICENSE)
+
+```bash
+composer require asimcreative/laravel-feature-flags-lite
+```
 
 ```php
 if (Feature::active('new-checkout')) {
@@ -320,19 +319,32 @@ With the `config` driver nothing is read from or written to the database, and wr
 
 ## FAQ
 
-**How is this different from Laravel Pennant?**
+### Is Laravel Feature Flags Lite free?
+
+Yes. It is open source under the MIT License and installs from Packagist with `composer require asimcreative/laravel-feature-flags-lite`.
+
+### Which Laravel and PHP versions are supported?
+
+Laravel 12 and 13 on PHP 8.2 or newer, with no other dependencies. CI runs the tests on PHP 8.2, 8.3 and 8.4 with Laravel 12, on PHP 8.3 and 8.4 with Laravel 13, and once with the lowest allowed dependency versions.
+
+### How is this different from Laravel Pennant?
+
 Pennant stores a resolved value per user (scope) and is very flexible. This package stores *rules* (on/off, user list, percentage, environments) in one small table and evaluates them in PHP, with no row per user. It suits apps that want simple, inspectable toggles and gradual rollouts with almost no setup. Both use a facade called `Feature`; if you install both, import the class you mean.
 
-**Do guests get percentage rollouts?**
+### Do guests get percentage rollouts?
+
 No. Guests have no stable id, so they only see a percentage flag at 100%. Use a plain on/off flag for guest-facing features, or pass your own identifier (a cookie value, say) as the user: `Feature::active('banner', $request->cookie('visitor_id'))`.
 
-**Will users flip in and out while I raise the percentage?**
+### Will users flip in and out while I raise the percentage?
+
 No. A user's bucket never changes, and a user is in when their bucket is below the percentage. Going from 10 to 20 keeps everyone who already had it.
 
-**Can I target by role or plan?**
+### Can I target by role or plan?
+
 Keep the rules simple here and combine them in your code: `$user->isAdmin() || Feature::active('reports', $user)`.
 
-**What about tests in my app?**
+### What about tests in my app?
+
 Switch the driver to `config` in `phpunit.xml` (`FEATURE_FLAGS_DRIVER=config`) and set flags with `config(['feature-flags.flags.new-checkout' => true])`, or use the database driver with `RefreshDatabase` and call `Feature::enable()`.
 
 ## Testing
