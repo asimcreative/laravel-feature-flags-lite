@@ -1,10 +1,11 @@
 # Laravel Feature Flags Lite
 
+[![CI](https://github.com/asimcreative/laravel-feature-flags-lite/actions/workflows/ci.yml/badge.svg)](https://github.com/asimcreative/laravel-feature-flags-lite/actions/workflows/ci.yml)
+[![Latest Version](https://img.shields.io/packagist/v/asimcreative/laravel-feature-flags-lite.svg)](https://packagist.org/packages/asimcreative/laravel-feature-flags-lite)
+[![Total Downloads](https://img.shields.io/packagist/dt/asimcreative/laravel-feature-flags-lite.svg)](https://packagist.org/packages/asimcreative/laravel-feature-flags-lite)
 [![PHP Version](https://img.shields.io/badge/PHP-8.2%2B-777BB4?style=flat-square&logo=php&logoColor=white)](https://www.php.net)
 [![Laravel](https://img.shields.io/badge/Laravel-12.x%20%7C%2013.x-FF2D20?style=flat-square&logo=laravel&logoColor=white)](https://laravel.com)
 [![License: MIT](https://img.shields.io/badge/License-MIT-00dca0?style=flat-square)](LICENSE)
-
-Run the tests with `composer test`.
 
 **Lightweight feature flags for Laravel.** Turn features on and off without a deploy: globally, for listed users, for a stable percentage of users, or only in some environments. Flags live in your config file, in the database, or both, and are served from one cached query.
 
@@ -58,11 +59,8 @@ php artisan feature:on new-checkout --percentage=25
 ## Installation
 
 ```bash
-composer config repositories.laravel-feature-flags-lite vcs https://github.com/asimcreative/laravel-feature-flags-lite
-composer require asimcreative/laravel-feature-flags-lite:^1.0
+composer require asimcreative/laravel-feature-flags-lite
 ```
-
-Not on Packagist yet, so Composer installs it straight from GitHub.
 
 To store flags in the database (the default driver), publish and run the migration:
 
