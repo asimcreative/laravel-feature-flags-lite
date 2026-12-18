@@ -4,6 +4,12 @@ All notable changes to `asimcreative/laravel-feature-flags-lite` are documented 
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## Unreleased
+
+### Fixed
+
+- `feature:on` now checks `--percentage` before it writes anything. Before, an invalid value such as `lots` or `120` was reported as an error only after the flag had already been switched on, so a typo could turn a disabled flag on for everyone. Fractions such as `12.5` are now refused instead of being rounded down.
+
 ## 1.0.1 - 2026-12-16
 
 ### Fixed
