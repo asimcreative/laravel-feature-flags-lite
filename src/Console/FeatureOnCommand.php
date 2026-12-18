@@ -24,19 +24,20 @@ class FeatureOnCommand extends Command
     public function handle(FeatureManager $features): int
     {
         $name = (string) $this->argument('name');
+        $percentage = $this->option('percentage');
+
+        // Validate before writing anything: a typo must not leave the flag
+        // switched on for everyone.
+        if ($percentage !== null && (preg_match('/^\d+$/', (string) $percentage) !== 1 || (int) $percentage > 100)) {
+            $this->components->error('The percentage must be a whole number from 0 to 100.');
+
+            return self::FAILURE;
+        }
 
         try {
             $flag = $this->option('everyone') ? $features->enableForEveryone($name) : $features->enable($name);
 
-            if ($this->option('percentage') !== null) {
-                $percentage = $this->option('percentage');
-
-                if (! is_numeric($percentage)) {
-                    $this->components->error('The percentage must be a number from 0 to 100.');
-
-                    return self::FAILURE;
-                }
-
+            if ($percentage !== null) {
                 $flag = $features->rollout($name, (int) $percentage);
             }
 

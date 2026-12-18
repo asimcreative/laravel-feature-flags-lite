@@ -49,12 +49,30 @@ class CommandsTest extends TestCase
     public function test_feature_on_rejects_a_bad_percentage(): void
     {
         $this->artisan('feature:on', ['name' => 'a', '--percentage' => 'lots'])
-            ->expectsOutputToContain('must be a number')
+            ->expectsOutputToContain('must be a whole number')
             ->assertFailed();
 
         $this->artisan('feature:on', ['name' => 'a', '--percentage' => '120'])
-            ->expectsOutputToContain('between 0 and 100')
+            ->expectsOutputToContain('from 0 to 100')
             ->assertFailed();
+
+        $this->artisan('feature:on', ['name' => 'a', '--percentage' => '12.5'])
+            ->expectsOutputToContain('whole number')
+            ->assertFailed();
+
+        $this->assertNull(Feature::find('a'), 'A rejected percentage must not create the flag.');
+    }
+
+    public function test_a_bad_percentage_does_not_switch_a_disabled_flag_on(): void
+    {
+        Feature::disable('payments');
+
+        foreach (['lots', '120', '-5', '12.5'] as $percentage) {
+            $this->artisan('feature:on', ['name' => 'payments', '--percentage' => $percentage])->assertFailed();
+        }
+
+        $this->assertFalse(Feature::find('payments')->enabled);
+        $this->assertFalse(Feature::active('payments'));
     }
 
     public function test_feature_off(): void
