@@ -248,7 +248,7 @@ Feature::bucket('new-checkout', $user);     // this user's 0-99 bucket
 
 The first write to a flag that exists only in config copies its config rules into the row, then applies the change.
 
-Note that a flag with a user list and no percentage is only on for those users. Calling `enableFor()` on a flag that was on for everyone narrows it to those users.
+Note that a flag with a user list and no percentage is only on for those users. Calling `enableFor()` on a flag that was on for everyone narrows it to those users. Removing the last user from such a flag with `disableFor()` (or `feature:off --user`) sets its percentage to 0, so it is on for nobody, not for everyone.
 
 ## Artisan commands
 

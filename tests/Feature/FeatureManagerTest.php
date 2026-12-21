@@ -169,6 +169,33 @@ class FeatureManagerTest extends TestCase
         $this->assertFalse(Feature::active('beta'));
     }
 
+    public function test_removing_the_last_user_does_not_release_the_flag_to_everyone(): void
+    {
+        Feature::enableFor('beta', 1, 2);
+        Feature::disableFor('beta', 1, 2);
+
+        $this->assertFalse(Feature::active('beta', 1));
+        $this->assertFalse(Feature::active('beta', 3));
+        $this->assertFalse(Feature::active('beta'));
+        $this->assertSame('off', Feature::find('beta')->status());
+
+        Feature::enableFor('beta', 3);
+        $this->assertTrue(Feature::active('beta', 3));
+        $this->assertFalse(Feature::active('beta', 1));
+    }
+
+    public function test_disable_for_leaves_other_rules_alone(): void
+    {
+        Feature::enable('search');
+        Feature::disableFor('search', 1);
+        $this->assertTrue(Feature::active('search', 2), 'a flag without a user list stays on for everyone');
+
+        Feature::rollout('wallet', 100);
+        Feature::enableFor('wallet', 1);
+        Feature::disableFor('wallet', 1);
+        $this->assertSame(100, Feature::find('wallet')->percentage);
+    }
+
     public function test_enable_keeps_rules_and_enable_for_everyone_clears_them(): void
     {
         Feature::rollout('search', 0);
