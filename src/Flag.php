@@ -81,7 +81,7 @@ final class Flag
             return false;
         }
 
-        if ($this->users !== [] && array_intersect($identifiers, $this->users) !== []) {
+        if ($this->users !== [] && array_intersect(self::foldEmails($identifiers), self::foldEmails($this->users)) !== []) {
             return true;
         }
 
@@ -146,6 +146,17 @@ final class Flag
             'environments' => $this->environments,
             'description' => $this->description,
         ];
+    }
+
+    /**
+     * Email addresses in lower case, so they match however they were typed. Ids are left alone.
+     *
+     * @param  list<string>  $values
+     * @return list<string>
+     */
+    public static function foldEmails(array $values): array
+    {
+        return array_map(static fn (string $value): string => str_contains($value, '@') ? strtolower($value) : $value, $values);
     }
 
     /**

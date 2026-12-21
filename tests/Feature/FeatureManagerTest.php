@@ -169,6 +169,32 @@ class FeatureManagerTest extends TestCase
         $this->assertFalse(Feature::active('beta'));
     }
 
+    public function test_emails_match_in_any_letter_case(): void
+    {
+        $qa = $this->user('qa@example.com');
+
+        Feature::enableFor('beta', 'QA@Example.com');
+
+        $this->assertTrue(Feature::active('beta', $qa));
+        $this->assertTrue(Feature::active('beta', 'Qa@example.com'));
+        $this->assertFalse(Feature::active('beta', 'other@example.com'));
+    }
+
+    public function test_disable_for_removes_a_user_listed_by_email(): void
+    {
+        $qa = $this->user('qa@example.com');
+
+        Feature::enableFor('beta', 'QA@Example.com', 99);
+        Feature::disableFor('beta', $qa);
+
+        $this->assertSame(['99'], Feature::find('beta')->users);
+        $this->assertFalse(Feature::active('beta', $qa));
+
+        Feature::enableFor('beta', 'QA@Example.com');
+        Feature::disableFor('beta', 'qa@example.com');
+        $this->assertSame(['99'], Feature::find('beta')->users);
+    }
+
     public function test_removing_the_last_user_does_not_release_the_flag_to_everyone(): void
     {
         Feature::enableFor('beta', 1, 2);
