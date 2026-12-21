@@ -117,7 +117,7 @@ The rules are checked in this order. The first one that gives an answer wins:
 | 1 | Flag is not in config or database | `default` from config (`false`) |
 | 2 | `enabled` is `false` | **off** for everyone |
 | 3 | `environments` is set and the app is not in one of them | **off** |
-| 4 | The user is in `users` (by id or email) | **on** |
+| 4 | The user is in `users` (by id, or by email in any letter case) | **on** |
 | 5 | `percentage` is set | **on** if the user's bucket (0-99) is below it; guests are off unless it is 100 |
 | 6 | `users` is set (and no percentage) | **off** for everyone else |
 | 7 | Otherwise | **on** for everyone |

@@ -143,7 +143,7 @@ class FeatureManager
     }
 
     /**
-     * Remove users from the feature's user list.
+     * Remove users from the feature's user list, whether they are listed by id or by email.
      *
      * Without users and a percentage a flag is on for everyone, so removing the
      * last user of such a flag sets the percentage to 0: the feature is then on
@@ -153,7 +153,9 @@ class FeatureManager
     {
         $flag = $this->find($name);
         $current = $flag->users ?? [];
-        $changes = ['users' => array_values(array_diff($current, $this->userKeys($users)))];
+        $remove = Flag::foldEmails($this->userKeys($users, all: true));
+        $keep = static fn (string $user): bool => array_intersect(Flag::foldEmails([$user]), $remove) === [];
+        $changes = ['users' => array_values(array_filter($current, $keep))];
 
         if ($current !== [] && $changes['users'] === [] && $flag?->percentage === null) {
             $changes['percentage'] = 0;
@@ -379,19 +381,17 @@ class FeatureManager
 
     /**
      * @param  array<int, mixed>  $users
+     * @param  bool  $all  Every value a user can be matched on, not only the first (the id).
      * @return list<string>
      */
-    protected function userKeys(array $users): array
+    protected function userKeys(array $users, bool $all = false): array
     {
         $keys = [];
 
         foreach ($users as $user) {
             foreach (is_array($user) ? $user : [$user] as $one) {
-                $id = $this->identifiers($one)[0] ?? null;
-
-                if ($id !== null) {
-                    $keys[] = $id;
-                }
+                $ids = $this->identifiers($one);
+                array_push($keys, ...($all ? $ids : array_slice($ids, 0, 1)));
             }
         }
 

@@ -10,6 +10,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 - `feature:on` now checks `--percentage` before it writes anything. Before, an invalid value such as `lots` or `120` was reported as an error only after the flag had already been switched on, so a typo could turn a disabled flag on for everyone. Fractions such as `12.5` are now refused instead of being rounded down.
 - Removing the last user from a flag that was only on for listed users (`Feature::disableFor()` or `feature:off beta --user=7`) switched the feature on for everyone, because an empty list without a percentage means "everyone". The flag now gets a percentage of 0, so it is on for nobody.
+- Users listed by email are matched in any letter case: `QA@Example.com` in the list did not match a user stored as `qa@example.com`.
+- `Feature::disableFor($flag, $user)` with a user model now also removes that user when they are listed by email. Before, only the id was looked for, so the user silently kept the feature.
 
 ## 1.0.1 - 2026-12-16
 
