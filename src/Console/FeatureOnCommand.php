@@ -34,6 +34,13 @@ class FeatureOnCommand extends Command
             return self::FAILURE;
         }
 
+        // "--user=$ID" with an unset variable must not turn the flag on for everyone.
+        if (in_array('', array_map(static fn (mixed $user): string => trim((string) $user), $this->option('user')), true)) {
+            $this->components->error('The --user option needs a user id or email.');
+
+            return self::FAILURE;
+        }
+
         try {
             $flag = $this->option('everyone') ? $features->enableForEveryone($name) : $features->enable($name);
 

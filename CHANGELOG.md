@@ -4,6 +4,13 @@ All notable changes to `asimcreative/laravel-feature-flags-lite` are documented 
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## Unreleased
+
+### Fixed
+
+- `Feature::enableFor()` with nobody to add (an empty array, `null` or an empty string) turned a flag without a user list or percentage on for everyone. It now writes nothing in that case.
+- `feature:on` with an empty `--user=` (an unset shell variable, say) switched the flag on for everyone. It now fails before writing anything.
+
 ## 1.0.2 - 2026-12-21
 
 ### Fixed

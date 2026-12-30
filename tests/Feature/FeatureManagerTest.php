@@ -210,6 +210,18 @@ class FeatureManagerTest extends TestCase
         $this->assertFalse(Feature::active('beta', 1));
     }
 
+    public function test_enable_for_nobody_does_not_release_the_flag_to_everyone(): void
+    {
+        $flag = Feature::enableFor('beta', []);
+
+        $this->assertFalse($flag->enabled);
+        $this->assertFalse(Feature::active('beta', 1));
+
+        Feature::disable('wallet');
+        Feature::enableFor('wallet', null, '');
+        $this->assertFalse(Feature::active('wallet', 1));
+    }
+
     public function test_disable_for_leaves_other_rules_alone(): void
     {
         Feature::enable('search');

@@ -75,6 +75,15 @@ class CommandsTest extends TestCase
         $this->assertFalse(Feature::active('payments'));
     }
 
+    public function test_an_empty_user_option_does_not_switch_the_flag_on(): void
+    {
+        $this->artisan('feature:on', ['name' => 'beta', '--user' => ['']])
+            ->expectsOutputToContain('The --user option needs a user id or email.')
+            ->assertFailed();
+
+        $this->assertNull(Feature::find('beta'));
+    }
+
     public function test_feature_off(): void
     {
         Feature::enable('reports');
