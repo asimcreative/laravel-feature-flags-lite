@@ -130,11 +130,22 @@ class FeatureManager
      *
      * Note: a flag with a user list and no percentage is only on for those
      * users, so calling this on a flag that was on for everyone narrows it.
+     *
+     * When there is nobody to add (an empty array, say) and the flag has no
+     * user list or percentage, nothing is written: enabling it would release
+     * it to everyone.
      */
     public function enableFor(string $name, mixed ...$users): Flag
     {
-        $current = $this->find($name)?->users ?? [];
+        $flag = $this->find($name);
+        $current = $flag->users ?? [];
         $add = $this->userKeys($users);
+
+        if ($add === [] && $current === [] && $flag?->percentage === null) {
+            $this->guardWritable($name);
+
+            return $flag ?? new Flag($name, enabled: false);
+        }
 
         return $this->write($name, [
             'enabled' => true,
